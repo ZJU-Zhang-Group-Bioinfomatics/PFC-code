@@ -1,3 +1,5 @@
+# PATCHED 2026-12-27: each PD - NPH contrast is now tested with its own Kenward-Roger degrees of freedom
+# (before, the degrees of freedom of the deviation contrast were used). Outputs change in df, P, BH-adjusted P and CI.
 # S06f -- Effect tests of the mixed model over the 88-pathway pool with a technical covariate
 # Supplementary Methods S6 (Supplementary Fig. 9A).
 # In : output/S06a/gsva_scores/<key>.rds (S06a), data/genesets/pathway_pool88.csv,
@@ -97,7 +99,7 @@ res <- parLapply(cl, pids, function(pid, dat, COVS, K10) {
 stopCluster(cl)
 out <- rbindlist(res, fill = TRUE)
 stopifnot(nrow(out) == 880L)
-out[, p_value := 2 * stats::pt(-abs(effect / effect_se_model), df = deviation_df_KR)]
+out[, p_value := effect_p_KR]                                  # Kenward-Roger test of the effect itself (its own df)
 out[, `:=`(padj_BH_880 = stats::p.adjust(p_value, "BH"), padj_KR_BH_880 = stats::p.adjust(effect_p_KR, "BH"))]
 fwrite(out, file.path(OUT_DIR, sprintf("lmm88_%s.csv", MODEL)))
 cat(sprintf("[%s] 88 gene sets x 10 subclasses in %.0f s | donors %d | singular fits %d | effects with BH-adjusted P < 0.05: %d of 880\n",
